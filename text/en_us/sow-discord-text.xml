@@ -5,26 +5,12 @@
 			<Text>Sow Discord</Text>
 		</Row>
 		<Row Tag="LOC_SOW_DISCORD_MOD_DESCRIPTION">
-			<Text>Adds a configurable Espionage Action that damages the relationship between a target leader and one of their allies, potentially ending the Alliance.</Text>
+			<Text>Adds a configurable Espionage Action that damages the relationship between two foreign leaders.</Text>
 		</Row>
 
 		<Row Tag="LOC_SOW_DISCORD_SETTINGS_GROUP">
 			<Text>Sow Discord</Text>
 		</Row>
-		<Row Tag="LOC_SOW_DISCORD_COST_NAME">
-			<Text>Influence Cost</Text>
-		</Row>
-		<Row Tag="LOC_SOW_DISCORD_COST_DESCRIPTION">
-			<Text>Sets the up-front [icon:YIELD_DIPLOMACY] Influence cost of Sow Discord.</Text>
-		</Row>
-		<Row Tag="LOC_SOW_DISCORD_COST_VALUE_DESCRIPTION">
-			<Text>Influence spent when the Espionage Action begins.</Text>
-		</Row>
-		<Row Tag="LOC_SOW_DISCORD_COST_60"><Text>60 Influence</Text></Row>
-		<Row Tag="LOC_SOW_DISCORD_COST_120"><Text>120 Influence</Text></Row>
-		<Row Tag="LOC_SOW_DISCORD_COST_180"><Text>180 Influence</Text></Row>
-		<Row Tag="LOC_SOW_DISCORD_COST_240"><Text>240 Influence</Text></Row>
-
 		<Row Tag="LOC_SOW_DISCORD_DURATION_NAME">
 			<Text>Action Duration</Text>
 		</Row>
@@ -43,10 +29,10 @@
 			<Text>Relationship Hit</Text>
 		</Row>
 		<Row Tag="LOC_SOW_DISCORD_RELATIONSHIP_DESCRIPTION">
-			<Text>Sets how much the selected leader's relationship with the chosen ally deteriorates when the action completes.</Text>
+			<Text>Sets how much the selected leader's relationship with the chosen foreign leader deteriorates when the action completes.</Text>
 		</Row>
 		<Row Tag="LOC_SOW_DISCORD_RELATIONSHIP_VALUE_DESCRIPTION">
-			<Text>Relationship points removed from the selected leader's relationship with the chosen ally.</Text>
+			<Text>Relationship points removed from the selected leader's relationship with the chosen foreign leader.</Text>
 		</Row>
 		<Row Tag="LOC_SOW_DISCORD_RELATIONSHIP_30"><Text>30 Relationship</Text></Row>
 		<Row Tag="LOC_SOW_DISCORD_RELATIONSHIP_40"><Text>40 Relationship</Text></Row>
@@ -60,22 +46,22 @@
 			<Text>Sow Discord: {1}</Text>
 		</Row>
 		<Row Tag="LOC_DIPLOMACY_SOW_DISCORD_DESCRIPTION">
-			<Text>Secretly damage this leader's relationship with one of their allies. If the relationship falls to Neutral, their Alliance ends.</Text>
+			<Text>Secretly damage this leader's relationship with another known leader. The Influence cost rises with the strength of their current relationship.</Text>
 		</Row>
 		<Row Tag="LOC_DIPLOMACY_SOW_DISCORD_DESCRIPTION_WITH_LEADER">
-			<Text>Secretly damage this leader's relationship with {1}. If the relationship falls to Neutral, their Alliance ends.</Text>
+			<Text>Secretly damage this leader's relationship with {1}. The Influence cost is based on their current relationship.</Text>
 		</Row>
 		<Row Tag="LOC_DIPLOMACY_SOW_DISCORD_INITIAL">
-			<Text>Plant rumors and forged correspondence intended to turn this leader against an ally.</Text>
+			<Text>Plant rumors and forged correspondence intended to turn this leader against another foreign power.</Text>
 		</Row>
 		<Row Tag="LOC_DIPLOMACY_SOW_DISCORD_ACTIVE">
 			<Text>Your agents are sowing discord between two foreign leaders.</Text>
 		</Row>
 		<Row Tag="LOC_DIPLOMACY_SOW_DISCORD_DETAILS">
-			<Text>When complete, this leader's relationship with the chosen ally is reduced by the configured amount.</Text>
+			<Text>When complete, this leader's relationship with the chosen foreign leader is reduced by the configured amount.</Text>
 		</Row>
 		<Row Tag="LOC_DIPLOMACY_SOW_DISCORD_TARGET_DETAILS">
-			<Text>Foreign agents are attempting to undermine one of your Alliances.</Text>
+			<Text>Foreign agents are attempting to damage one of your international relationships.</Text>
 		</Row>
 	</EnglishText>
 </Database>
