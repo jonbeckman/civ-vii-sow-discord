@@ -149,6 +149,12 @@ WHERE IsMajorLeader = 1
 -- Clone the selected GameEffects templates once per ordered leader pair. The
 -- completion modifier finds target A among all major players, then attaches the
 -- relationship modifier directly to A. Pricing variants share these modifiers.
+--
+-- A saved game that predates Sow Discord has no relationship-hit setup value,
+-- so none of the relationship-* criteria will load a configured template.
+-- Prefer the configured template when present and otherwise use the always-
+-- loaded 60-point default. This keeps the action functional in an existing
+-- save without changing the behavior of games created with the setting.
 INSERT OR IGNORE INTO Modifiers
     (ModifierId, ModifierType, NewOnly, OwnerRequirementSetId, OwnerStackLimit,
      Permanent, RunOnce, SubjectRequirementSetId, SubjectStackLimit)
@@ -165,7 +171,18 @@ SELECT
     template.SubjectStackLimit
 FROM SowDiscordLeaderPairs AS pairs
 CROSS JOIN Modifiers AS template
-WHERE template.ModifierId = 'SOW_DISCORD_TEMPLATE_COMPLETE';
+WHERE template.ModifierId IN (
+    'SOW_DISCORD_TEMPLATE_COMPLETE',
+    'SOW_DISCORD_DEFAULT_TEMPLATE_COMPLETE'
+)
+  AND (
+      template.ModifierId = 'SOW_DISCORD_TEMPLATE_COMPLETE'
+      OR NOT EXISTS (
+          SELECT 1
+          FROM Modifiers AS configured
+          WHERE configured.ModifierId = 'SOW_DISCORD_TEMPLATE_COMPLETE'
+      )
+  );
 
 INSERT OR IGNORE INTO Modifiers
     (ModifierId, ModifierType, NewOnly, OwnerRequirementSetId, OwnerStackLimit,
@@ -183,7 +200,18 @@ SELECT
     template.SubjectStackLimit
 FROM SowDiscordLeaderPairs AS pairs
 CROSS JOIN Modifiers AS template
-WHERE template.ModifierId = 'SOW_DISCORD_TEMPLATE_RELATIONSHIP_HIT';
+WHERE template.ModifierId IN (
+    'SOW_DISCORD_TEMPLATE_RELATIONSHIP_HIT',
+    'SOW_DISCORD_DEFAULT_TEMPLATE_RELATIONSHIP_HIT'
+)
+  AND (
+      template.ModifierId = 'SOW_DISCORD_TEMPLATE_RELATIONSHIP_HIT'
+      OR NOT EXISTS (
+          SELECT 1
+          FROM Modifiers AS configured
+          WHERE configured.ModifierId = 'SOW_DISCORD_TEMPLATE_RELATIONSHIP_HIT'
+      )
+  );
 
 INSERT OR IGNORE INTO ModifierArguments (ModifierId, Name, Value)
 SELECT
@@ -202,8 +230,20 @@ SELECT
     amount.Value
 FROM SowDiscordLeaderPairs AS pairs
 CROSS JOIN ModifierArguments AS amount
-WHERE amount.ModifierId = 'SOW_DISCORD_TEMPLATE_RELATIONSHIP_HIT'
-  AND amount.Name = 'Amount';
+WHERE amount.ModifierId IN (
+    'SOW_DISCORD_TEMPLATE_RELATIONSHIP_HIT',
+    'SOW_DISCORD_DEFAULT_TEMPLATE_RELATIONSHIP_HIT'
+)
+  AND amount.Name = 'Amount'
+  AND (
+      amount.ModifierId = 'SOW_DISCORD_TEMPLATE_RELATIONSHIP_HIT'
+      OR NOT EXISTS (
+          SELECT 1
+          FROM ModifierArguments AS configured
+          WHERE configured.ModifierId = 'SOW_DISCORD_TEMPLATE_RELATIONSHIP_HIT'
+            AND configured.Name = 'Amount'
+      )
+  );
 
 INSERT OR IGNORE INTO ModifierArguments (ModifierId, Name, Value)
 SELECT

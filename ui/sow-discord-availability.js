@@ -249,8 +249,15 @@ function refreshForLocalInfluenceChange(eventData) {
 
 function refreshVisibleActionsPanel() {
 	const panel = document.querySelector("panel-other-player-diplomacy-actions")?._component;
-	if (panel?.initialLoadComplete && typeof panel.populateActionsPanel === "function") {
+	if (!panel?.initialLoadComplete) {
+		return;
+	}
+
+	if (typeof panel.populateActionsPanel === "function") {
 		panel.populateActionsPanel();
+	}
+	if (typeof panel.populateOngoingProjects === "function") {
+		panel.populateOngoingProjects();
 	}
 }
 

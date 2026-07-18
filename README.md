@@ -1,6 +1,6 @@
 # Sow Discord
 
-Sow Discord v0.3.0 is a local-test beta for Sid Meier's Civilization VII. It adds an Espionage Action that secretly damages the relationship between two foreign leaders. Repeated operations can push a relationship from friendly to neutral, unfriendly, or hostile; an Alliance ends when the relationship falls far enough.
+Sow Discord v0.4.0 is a local-test beta for Sid Meier's Civilization VII. It adds an Espionage Action that secretly damages the relationship between two foreign leaders. Repeated operations can push a relationship from friendly to neutral, unfriendly, or hostile; an Alliance ends when the relationship falls far enough.
 
 ## How it works
 
@@ -55,7 +55,7 @@ Mods/
     sow-discord.modinfo
 ```
 
-Restart Civilization VII, confirm **Sow Discord** appears and is enabled under **Add-Ons**, then start a new game. Version 0.3.0 keeps the v0.2 backing action and stage IDs, so existing v0.2 operations remain defined after updating. Version 0.1 operations are not supported.
+Restart Civilization VII and confirm **Sow Discord** appears and is enabled under **Add-Ons**. The mod works in games already in progress: load an existing save after enabling it, then open diplomacy with an eligible leader. Existing saves use the default 10-turn duration and 60-point relationship hit because they have no Sow Discord setup values; games started with the mod retain their selected settings. Version 0.4.0 keeps the v0.2/v0.3 backing action and stage IDs, so existing v0.2/v0.3 operations remain defined after updating. Version 0.1 operations are not supported.
 
 ## Compatibility and test status
 
@@ -74,16 +74,16 @@ The complete target-picker flow was tested locally on macOS with Civilization VI
 - An open diplomacy-project query took approximately 268-332 ms with the full 34-leader action matrix.
 - Gameplay database foreign keys, localization, ModInfo, and UI-script loading completed without Sow Discord errors.
 
-The updated 90/120/150/210/280/390 schedule has automated SQL/UI validation but still needs a fresh live pricing smoke test.
+The updated 90/120/150/210/280/390 schedule has automated SQL/UI validation but still needs a fresh live pricing smoke test. The existing-save default-effect fallback and post-action My Actions refresh still need a clean live save-load smoke test.
 
 A clean Windows smoke test is still recommended before public release.
 
 ## Current limitations
 
-- Sow Discord is deterministic in v0.3.0: it completes successfully and cannot be revealed or stopped by Counter Spy.
+- Sow Discord is deterministic in v0.4.0: it completes successfully and cannot be revealed or stopped by Counter Spy.
 - There is no discovery chance yet. The operation therefore cannot damage your relationship with either leader.
 - Hostility can influence AI behavior but does not guarantee or directly trigger war.
-- v0.1 saves with an operation in progress are not supported by v0.3.0.
+- v0.1 saves with an operation in progress are not supported by v0.4.0 because those saves use different action IDs.
 - Availability filtering uses Civilization VII's current diplomacy UI implementation. A future game update may require a compatibility patch.
 - Games containing duplicate living instances of either encoded leader type fail closed and hide the affected action.
 - Multiplayer and AI use have not been validated. This release is single-player-first.
@@ -134,7 +134,7 @@ sow-discord/
   sow-discord.modinfo
   config/setupparameters.sql
   data/sow-discord.sql
-  data/effects/relationship-{30,40,50,60}.xml
+  data/effects/relationship-{30,40,50,60,default}.xml
   data/settings/duration-{5,10,15,20}.sql
   text/en_us/sow-discord-text.xml
   ui/sow-discord-availability.js
