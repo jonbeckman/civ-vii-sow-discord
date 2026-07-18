@@ -6,12 +6,12 @@ const AVAILABILITY_CHANGED_EVENT = "sow-discord-availability-changed";
 const PARTNER_MARKER = "_PARTNER_";
 const COST_MARKER = "_COST_";
 const COST_TIERS = Object.freeze({
-	HOSTILE: 60,
-	UNFRIENDLY: 90,
-	NEUTRAL: 120,
-	FRIENDLY: 180,
-	HELPFUL: 240,
-	ALLIED: 360,
+	HOSTILE: 90,
+	UNFRIENDLY: 120,
+	NEUTRAL: 150,
+	FRIENDLY: 210,
+	HELPFUL: 280,
+	ALLIED: 390,
 });
 
 function encodedAction(project) {

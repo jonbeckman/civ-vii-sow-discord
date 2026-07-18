@@ -16,14 +16,14 @@ The cost is determined solely by the target leader's relationship with the named
 
 | Their current relationship | Influence cost |
 | --- | ---: |
-| Hostile | 60 |
-| Unfriendly | 90 |
-| Neutral | 120 |
-| Friendly | 180 |
-| Helpful | 240 |
-| Alliance | 360 |
+| Hostile | 90 |
+| Unfriendly | 120 |
+| Neutral | 150 |
+| Friendly | 210 |
+| Helpful | 280 |
+| Alliance | 390 |
 
-An active Alliance always uses the 360 cost, even if its underlying relationship has already slipped into the Friendly band. Your own relationship with either leader does not affect the cost. The requirement that you have met both leaders is only a knowledge check.
+An active Alliance always uses the 390 cost, even if its underlying relationship has already slipped into the Friendly band. Your own relationship with either leader does not affect the cost. The requirement that you have met both leaders is only a knowledge check.
 
 The tier is selected when the action is started and is not repriced while agents are in the field.
 
@@ -61,18 +61,20 @@ Restart Civilization VII, confirm **Sow Discord** appears and is enabled under *
 
 The package contains XML, SQL, localization, and JavaScript UI files only. It has no native executable code, so the same package is intended for macOS and Windows.
 
-Tested locally on macOS with Civilization VII 1.4.1.30 (build 1272917):
+The complete target-picker flow was tested locally on macOS with Civilization VII 1.4.1.30 (build 1272917) before the current cost rebalance:
 
 - 34 loaded major-leader types generated 6,732 priced actions and 13,464 stages with no type-hash collisions.
 - A major leader's diplomacy screen showed exactly one Sow Discord row with a Target button.
-- The target picker showed each eligible leader's relationship icon and exact cost; in the test game, Hostile Augustus cost 60 and Friendly Machiavelli cost 180 when targeting Amina.
-- Confirming Augustus selected the Hostile-tier Amina-Augustus backing action and reduced the player's Influence from 770 to 710 exactly once.
-- A Neutral Augustus-Amina operation cost exactly 120 Influence even while the player was Helpful with Augustus.
+- The target picker showed each eligible leader's relationship icon and engine-authoritative cost.
+- Confirming a target selected the matching relationship-tier backing action and deducted the displayed Influence exactly once.
+- The operation's cost stayed independent of the player's relationship with either foreign leader.
 - Two consecutive uses of the same Neutral-tier action each completed in 5 turns and each produced a separate exact -30 relationship event.
-- The UI moved from Neutral at 120 to Unfriendly at 90 and then Hostile at 60 as the foreign relationship changed.
+- The UI refreshed to the matching cost tier as the foreign relationship changed.
 - Completing the Unfriendly operation moved the pair to Hostile without automatically declaring war.
 - An open diplomacy-project query took approximately 268-332 ms with the full 34-leader action matrix.
 - Gameplay database foreign keys, localization, ModInfo, and UI-script loading completed without Sow Discord errors.
+
+The updated 90/120/150/210/280/390 schedule has automated SQL/UI validation but still needs a fresh live pricing smoke test.
 
 A clean Windows smoke test is still recommended before public release.
 
