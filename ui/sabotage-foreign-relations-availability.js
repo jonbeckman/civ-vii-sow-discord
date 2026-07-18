@@ -1,4 +1,5 @@
 import ContextManager from "/core/ui/context-manager/context-manager.js";
+import { DiplomacyActionPanel } from "/base-standard/ui/diplomacy-actions/panel-diplomacy-actions.js";
 import DiplomacyManager from "/base-standard/ui/diplomacy/diplomacy-manager.js";
 
 const ACTION_PREFIX = "DIPLOMACY_ACTION_SABOTAGE_FOREIGN_RELATIONS_TARGET_";
@@ -219,6 +220,119 @@ function aggregateSabotageForeignRelationsProjects(projects, selectedTargetID) {
 	return retainedProjects;
 }
 
+function activeSabotageActionsForSelectedLeader() {
+	const selectedPlayerID = DiplomacyManager.selectedPlayerID;
+	if (selectedPlayerID === PlayerIds.NO_PLAYER || selectedPlayerID === GameContext.localPlayerID) {
+		return [];
+	}
+
+	const selectedLeaderType = Configuration.getPlayer(selectedPlayerID)?.leaderTypeName;
+	if (!selectedLeaderType) {
+		return [];
+	}
+
+	const nativeActionIDs = new Set(
+		(Game.Diplomacy.getPlayerEvents(selectedPlayerID) ?? []).map((action) => action.uniqueID)
+	);
+	const actions = [];
+	for (const action of Game.Diplomacy.getPlayerEvents(GameContext.localPlayerID) ?? []) {
+		const encoded = encodedAction(action);
+		if (
+			!encoded ||
+			action.initialPlayer !== GameContext.localPlayerID ||
+			encoded.targetLeaderType !== selectedLeaderType ||
+			nativeActionIDs.has(action.uniqueID) ||
+			!Game.Diplomacy.getCompletionData(action.uniqueID)
+		) {
+			continue;
+		}
+
+		actions.push({ action, encoded });
+	}
+
+	return actions.sort((left, right) => {
+		const leftTurns = Game.Diplomacy.getCompletionData(left.action.uniqueID)?.turnsToCompletion ?? 0;
+		const rightTurns = Game.Diplomacy.getCompletionData(right.action.uniqueID)?.turnsToCompletion ?? 0;
+		return leftTurns - rightTurns;
+	});
+}
+
+function localizedOngoingAction(action, encoded) {
+	const partnerLeader = GameInfo.Leaders.lookup(encoded.partnerLeaderType);
+	const partnerName = partnerLeader
+		? Locale.compose(partnerLeader.Name)
+		: Locale.compose("LOC_DIPLOMACY_UNKNOWN_LEADER");
+
+	return {
+		...action,
+		name: Locale.compose("LOC_DIPLOMACY_SABOTAGE_FOREIGN_RELATIONS_NAME_WITH_LEADER", partnerName),
+		description: Locale.compose(
+			"LOC_DIPLOMACY_SABOTAGE_FOREIGN_RELATIONS_DESCRIPTION_WITH_LEADER",
+			partnerName
+		),
+	};
+}
+
+function findOngoingActionsHeader(container, localizationTag) {
+	const expectedText = Locale.compose(localizationTag).trim();
+	return [...container.children].find(
+		(child) =>
+			child.classList.contains("queued-title") && child.textContent?.trim() === expectedText
+	);
+}
+
+function appendActiveSabotageActions(panel) {
+	const activeActions = activeSabotageActionsForSelectedLeader();
+	if (activeActions.length === 0) {
+		return;
+	}
+
+	const container = panel.Root.querySelector("#panel-diplomacy-actions__ongoing-actions-container");
+	const actionsList = panel.Root.querySelector(".panel-diplomacy-actions__ongoing-actions-list");
+	if (!container || !actionsList) {
+		return;
+	}
+
+	const theirActionsHeader = findOngoingActionsHeader(
+		container,
+		"LOC_DIPLOMACY_THEIR_ACTIONS_HEADER"
+	);
+	let myActionsHeader = findOngoingActionsHeader(container, "LOC_DIPLOMACY_MY_ACTIONS_HEADER");
+	let createdHeader = false;
+	if (!myActionsHeader) {
+		myActionsHeader = document.createElement("div");
+		myActionsHeader.classList.value =
+			"queued-title flex justify-center font-title uppercase text-xs mt-5 py-2";
+		myActionsHeader.innerHTML = Locale.compose("LOC_DIPLOMACY_MY_ACTIONS_HEADER");
+		container.insertBefore(myActionsHeader, theirActionsHeader ?? container.firstChild);
+		createdHeader = true;
+	}
+
+	let appendedCount = 0;
+	for (const { action, encoded } of activeActions) {
+		const ongoingActionItem = panel.createOngoingActionItem(
+			localizedOngoingAction(action, encoded)
+		);
+		if (!ongoingActionItem) {
+			continue;
+		}
+
+		ongoingActionItem.classList.add("sabotage-foreign-relations__ongoing-action");
+		container.insertBefore(ongoingActionItem, theirActionsHeader ?? null);
+		appendedCount += 1;
+	}
+
+	if (appendedCount === 0) {
+		if (createdHeader) {
+			myActionsHeader.remove();
+		}
+		return;
+	}
+
+	actionsList.classList.remove("hidden");
+	panel.setOngoingActionsScrollablePosition();
+}
+
 function refreshSelectedLeaderForThirdPartyChange(eventData) {
 	const selectedPlayerID = DiplomacyManager.selectedPlayerID;
 	if (selectedPlayerID === PlayerIds.NO_PLAYER) {
@@ -259,6 +373,17 @@ function refreshVisibleActionsPanel() {
 	if (typeof panel.populateOngoingProjects === "function") {
 		panel.populateOngoingProjects();
 	}
+}
+
+if (!DiplomacyActionPanel.prototype.__sabotageForeignRelationsOngoingActionsWrapped) {
+	const populateOngoingProjects = DiplomacyActionPanel.prototype.populateOngoingProjects;
+
+	DiplomacyActionPanel.prototype.populateOngoingProjects = function () {
+		populateOngoingProjects.call(this);
+		appendActiveSabotageActions(this);
+	};
+
+	DiplomacyActionPanel.prototype.__sabotageForeignRelationsOngoingActionsWrapped = true;
 }
 
 if (!DiplomacyManager.__sabotageForeignRelationsAvailabilityWrapped) {

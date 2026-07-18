@@ -1,10 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
-<Mod id="jbeckman-sabotage-foreign-relations" version="4" xmlns="ModInfo">
+<Mod id="jbeckman-sabotage-foreign-relations" version="5" xmlns="ModInfo">
 	<Properties>
 		<Name>LOC_SABOTAGE_FOREIGN_RELATIONS_MOD_NAME</Name>
 		<Description>LOC_SABOTAGE_FOREIGN_RELATIONS_MOD_DESCRIPTION</Description>
 		<Authors>Jonathan Beckman</Authors>
-		<Version>0.4.0</Version>
+		<Version>0.5.0</Version>
 		<Package>Mod</Package>
 		<ShowInBrowser>1</ShowInBrowser>
 		<AffectsSavedGames>0</AffectsSavedGames>

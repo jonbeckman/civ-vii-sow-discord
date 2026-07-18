@@ -10,6 +10,8 @@ Open diplomacy with any living major leader you have met. Under **Espionage Acti
 
 The leader whose diplomacy screen is open is the action's first target. The leader selected in the picker is the relationship partner. Confirming the selection spends Influence immediately; when the timer expires, the first target's relationship with the chosen partner is reduced by the configured amount.
 
+While the operation is active, it appears under **My Actions** on the first target's diplomacy screen. The native action card shows its timer, and its tooltip names the relationship partner.
+
 The operation is unavailable if either leader is you, the leaders have not met, they are already at war, or another Sabotage Foreign Relations operation is already active against the same pair. Reversing the pair does not bypass that active-operation limit.
 
 ## Dynamic Influence cost
@@ -46,7 +48,7 @@ Reaching Hostile does not force a declaration of war. It creates a diplomatic cl
 
 ## Current limitations
 
-- Sabotage Foreign Relations is deterministic in v0.4.0: it completes successfully and cannot be revealed or stopped by Counter Spy.
+- Sabotage Foreign Relations is deterministic in v0.5.0: it completes successfully and cannot be revealed or stopped by Counter Spy.
 - There is no discovery chance yet. The operation therefore cannot damage your relationship with either leader.
 - Hostility can influence AI behavior but does not guarantee or directly trigger war.
 - Multiplayer and AI use have not been validated. This is for single-player use only.
@@ -77,7 +79,7 @@ Check `Database.log`, `Modding.log`, and `UI.log` for `sabotage-foreign-relation
 
 Civilization VII supports Steam Workshop publishing through its Modding SDK and Workshop Uploader. The current Development Tools package is Windows-only, so official Workshop upload requires access to Windows even though the mod package itself is platform-neutral.
 
-Before publishing v0.4.0:
+Before publishing v0.5.0:
 
 - Complete a clean Windows smoke test.
 - Add a Workshop preview image and release notes.
