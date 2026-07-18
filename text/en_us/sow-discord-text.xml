@@ -63,9 +63,6 @@
 		<Row Tag="LOC_DIPLOMACY_SOW_DISCORD_TARGET_DETAILS">
 			<Text>Foreign agents are attempting to damage one of your international relationships.</Text>
 		</Row>
-		<Row Tag="LOC_SOW_DISCORD_TARGET_RELATIONSHIP">
-			<Text>Their relationship: {1}</Text>
-		</Row>
 		<Row Tag="LOC_SOW_DISCORD_TARGETS_CHANGED">
 			<Text>Diplomatic conditions changed. Select a target again.</Text>
 		</Row>

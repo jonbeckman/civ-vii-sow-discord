@@ -4,7 +4,7 @@ Sow Discord v0.3.0 is a local-test beta for Sid Meier's Civilization VII. It add
 
 ## How it works
 
-Open diplomacy with any living major leader you have met. Under **Espionage Actions**, a single **Sow Discord** row appears with a **Target** button. Select **Target** to open a leader picker modeled on Civilization VII's Incite Raid dialog. Each eligible leader is listed with that leader's relationship to the leader whose diplomacy screen is open and the exact Influence cost.
+Open diplomacy with any living major leader you have met. Under **Espionage Actions**, a single **Sow Discord** row appears with a **Target** button. Select **Target** to open a leader picker modeled on Civilization VII's Incite Raid dialog. Each eligible leader is listed with a relationship icon and the exact Influence cost.
 
 The leader whose diplomacy screen is open is the action's first target. The leader selected in the picker is the relationship partner. Confirming the selection spends Influence immediately; when the timer expires, the first target's relationship with the chosen partner is reduced by the configured amount.
 
@@ -65,7 +65,7 @@ Tested locally on macOS with Civilization VII 1.4.1.30 (build 1272917):
 
 - 34 loaded major-leader types generated 6,732 priced actions and 13,464 stages with no type-hash collisions.
 - A major leader's diplomacy screen showed exactly one Sow Discord row with a Target button.
-- The target picker showed each eligible leader's current relationship and exact cost; in the test game, Hostile Augustus cost 60 and Friendly Machiavelli cost 180 when targeting Amina.
+- The target picker showed each eligible leader's relationship icon and exact cost; in the test game, Hostile Augustus cost 60 and Friendly Machiavelli cost 180 when targeting Amina.
 - Confirming Augustus selected the Hostile-tier Amina-Augustus backing action and reduced the player's Influence from 770 to 710 exactly once.
 - A Neutral Augustus-Amina operation cost exactly 120 Influence even while the player was Helpful with Augustus.
 - Two consecutive uses of the same Neutral-tier action each completed in 5 turns and each produced a separate exact -30 relationship event.

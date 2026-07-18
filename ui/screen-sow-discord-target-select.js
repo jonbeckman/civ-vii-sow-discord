@@ -12,45 +12,27 @@ import DiplomacyManager, {
 const CONTROL_NAME = "screen-sow-discord-target-select";
 const AVAILABILITY_CHANGED_EVENT = "sow-discord-availability-changed";
 
-function relationshipPresentation(target, partner) {
+function relationshipIconName(target, partner) {
 	const diplomacy = target?.Diplomacy;
 	if (!diplomacy || !partner) {
 		return null;
 	}
 
 	if (diplomacy.hasAllied(partner.id)) {
-		return {
-			icon: "PLAYER_RELATIONSHIP_ALLIANCE",
-			label: Locale.compose("LOC_PLAYER_RELATIONSHIP_ALLIANCE"),
-		};
+		return "PLAYER_RELATIONSHIP_ALLIANCE";
 	}
 
 	switch (diplomacy.getRelationshipEnum(partner.id)) {
 		case DiplomacyPlayerRelationships.PLAYER_RELATIONSHIP_HOSTILE:
-			return {
-				icon: "PLAYER_RELATIONSHIP_HOSTILE",
-				label: Locale.compose("LOC_PLAYER_RELATIONSHIP_HOSTILE"),
-			};
+			return "PLAYER_RELATIONSHIP_HOSTILE";
 		case DiplomacyPlayerRelationships.PLAYER_RELATIONSHIP_UNFRIENDLY:
-			return {
-				icon: "PLAYER_RELATIONSHIP_UNFRIENDLY",
-				label: Locale.compose("LOC_PLAYER_RELATIONSHIP_UNFRIENDLY"),
-			};
+			return "PLAYER_RELATIONSHIP_UNFRIENDLY";
 		case DiplomacyPlayerRelationships.PLAYER_RELATIONSHIP_NEUTRAL:
-			return {
-				icon: "PLAYER_RELATIONSHIP_NEUTRAL",
-				label: Locale.compose("LOC_PLAYER_RELATIONSHIP_NEUTRAL"),
-			};
+			return "PLAYER_RELATIONSHIP_NEUTRAL";
 		case DiplomacyPlayerRelationships.PLAYER_RELATIONSHIP_FRIENDLY:
-			return {
-				icon: "PLAYER_RELATIONSHIP_FRIENDLY",
-				label: Locale.compose("LOC_PLAYER_RELATIONSHIP_FRIENDLY"),
-			};
+			return "PLAYER_RELATIONSHIP_FRIENDLY";
 		case DiplomacyPlayerRelationships.PLAYER_RELATIONSHIP_HELPFUL:
-			return {
-				icon: "PLAYER_RELATIONSHIP_HELPFUL",
-				label: Locale.compose("LOC_PLAYER_RELATIONSHIP_HELPFUL"),
-			};
+			return "PLAYER_RELATIONSHIP_HELPFUL";
 		default:
 			return null;
 	}
@@ -146,7 +128,7 @@ class SowDiscordTargetSelectScreen extends DiplomacyInputPanel {
 
 	render() {
 		this.Root.innerHTML = `
-			<fxs-subsystem-frame class="w-144 h-174 items-center" box-style="b2" headerimage="">
+			<fxs-subsystem-frame class="w-128 h-174 items-center" box-style="b2" headerimage="">
 				<fxs-header
 					data-slot="header"
 					class="uppercase"
@@ -222,8 +204,8 @@ class SowDiscordTargetSelectScreen extends DiplomacyInputPanel {
 	createCandidateRow(candidate) {
 		const target = Players.get(this.targetPlayerID);
 		const partner = Players.get(candidate.partnerID);
-		const relationship = relationshipPresentation(target, partner);
-		if (!target?.Diplomacy || !partner?.isMajor || !relationship) {
+		const relationshipIcon = relationshipIconName(target, partner);
+		if (!target?.Diplomacy || !partner?.isMajor || !relationshipIcon) {
 			return null;
 		}
 
@@ -231,11 +213,11 @@ class SowDiscordTargetSelectScreen extends DiplomacyInputPanel {
 		row.classList.add(
 			"sow-discord-target-select__option",
 			"chooser-item_unlocked",
-			"min-h-22",
-			"w-full",
+			"h-19",
 			"mb-2",
 			"flex",
 			"flex-row",
+			"justify-around",
 			"items-center"
 		);
 		row.setAttribute("tabindex", "-1");
@@ -245,8 +227,7 @@ class SowDiscordTargetSelectScreen extends DiplomacyInputPanel {
 		portrait.classList.add(
 			"panel-diplomacy-actions__ongoing-action-portrait",
 			"pointer-events-auto",
-			"relative",
-			"mx-2"
+			"relative"
 		);
 		const portraitBackground = document.createElement("div");
 		portraitBackground.classList.add("panel-diplomacy-actions__ongoing-actions-portrait-bg");
@@ -263,31 +244,25 @@ class SowDiscordTargetSelectScreen extends DiplomacyInputPanel {
 		portrait.setAttribute("data-tooltip-content", candidate.partnerName);
 		row.appendChild(portrait);
 
-		const relationshipIcon = document.createElement("img");
-		relationshipIcon.classList.add("size-9", "ml-1", "mr-2", "self-center");
-		relationshipIcon.src = UI.getIcon(relationship.icon, "PLAYER_RELATIONSHIP");
+		const relationshipIconElement = document.createElement("img");
+		relationshipIconElement.classList.add("size-10", "absolute", "bottom-px");
+		relationshipIconElement.src = UI.getIcon(relationshipIcon, "PLAYER_RELATIONSHIP");
+		portrait.appendChild(relationshipIconElement);
 
-		const labels = document.createElement("div");
-		labels.classList.add("flex", "flex-auto", "flex-col", "justify-center", "py-2");
 		const leaderName = document.createElement("div");
-		leaderName.classList.add("font-title", "text-sm", "text-secondary-1");
-		leaderName.innerHTML = candidate.partnerName;
-		labels.appendChild(leaderName);
-		const relationshipRow = document.createElement("div");
-		relationshipRow.classList.add("flex", "flex-row", "items-center");
-		relationshipRow.appendChild(relationshipIcon);
-		const relationshipLabel = document.createElement("div");
-		relationshipLabel.classList.add("font-body", "text-xs", "text-accent-2");
-		relationshipLabel.innerHTML = Locale.stylize(
-			"LOC_SOW_DISCORD_TARGET_RELATIONSHIP",
-			relationship.label
+		leaderName.classList.add(
+			"font-body-sm",
+			"text-secondary-1",
+			"flex-auto",
+			"text-left",
+			"self-center",
+			"relative"
 		);
-		relationshipRow.appendChild(relationshipLabel);
-		labels.appendChild(relationshipRow);
-		row.appendChild(labels);
+		leaderName.innerHTML = candidate.partnerName;
+		row.appendChild(leaderName);
 
 		const cost = document.createElement("div");
-		cost.classList.add("font-body", "text-sm", "mr-4", "ml-2", "self-center");
+		cost.classList.add("font-body-base", "w-auto", "h-auto", "relative");
 		cost.innerHTML = Locale.stylize(`${candidate.cost}[icon:YIELD_DIPLOMACY]`);
 		row.appendChild(cost);
 
