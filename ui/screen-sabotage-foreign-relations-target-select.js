@@ -9,8 +9,8 @@ import DiplomacyManager, {
 	DiplomacyInputPanel,
 } from "/base-standard/ui/diplomacy/diplomacy-manager.js";
 
-const CONTROL_NAME = "screen-sow-discord-target-select";
-const AVAILABILITY_CHANGED_EVENT = "sow-discord-availability-changed";
+const CONTROL_NAME = "screen-sabotage-foreign-relations-target-select";
+const AVAILABILITY_CHANGED_EVENT = "sabotage-foreign-relations-availability-changed";
 
 function relationshipIconName(target, partner) {
 	const diplomacy = target?.Diplomacy;
@@ -80,7 +80,7 @@ function clearChildren(element) {
 	}
 }
 
-class SowDiscordTargetSelectScreen extends DiplomacyInputPanel {
+class SabotageForeignRelationsTargetSelectScreen extends DiplomacyInputPanel {
 	availabilityChangedListener = this.onAvailabilityChanged.bind(this);
 	confirmButton = null;
 	engineInputListener = this.onEngineInput.bind(this);
@@ -104,13 +104,13 @@ class SowDiscordTargetSelectScreen extends DiplomacyInputPanel {
 		window.addEventListener(AVAILABILITY_CHANGED_EVENT, this.availabilityChangedListener);
 
 		const aggregate = DiplomacyManager.selectedProjectData;
-		const targetPlayerID = Number(aggregate?.__sowDiscordTargetPlayerID);
+		const targetPlayerID = Number(aggregate?.__sabotageForeignRelationsTargetPlayerID);
 		if (Number.isInteger(targetPlayerID)) {
 			this.targetPlayerID = targetPlayerID;
 			const freshAggregate = this.refreshAggregate();
-			this.renderOptions(freshAggregate?.__sowDiscordOptions);
+			this.renderOptions(freshAggregate?.__sabotageForeignRelationsOptions);
 		} else {
-			this.showStatus("LOC_SOW_DISCORD_NO_TARGETS");
+			this.showStatus("LOC_SABOTAGE_FOREIGN_RELATIONS_NO_TARGETS");
 		}
 	}
 
@@ -135,17 +135,17 @@ class SowDiscordTargetSelectScreen extends DiplomacyInputPanel {
 					title="LOC_DIPLOMACY_SELECT_TARGET"
 				></fxs-header>
 				<div
-					class="sow-discord-target-select__status hidden px-5 pb-2 text-center font-body text-sm text-accent-2"
+					class="sabotage-foreign-relations-target-select__status hidden px-5 pb-2 text-center font-body text-sm text-accent-2"
 				></div>
 				<fxs-scrollable class="w-full flex-auto" handle-gamepad-pan="true" attached-scrollbar="true">
 					<fxs-vslot
-						class="sow-discord-target-select__options w-full px-4 pr-7 pb-2"
+						class="sabotage-foreign-relations-target-select__options w-full px-4 pr-7 pb-2"
 						disable-focus-allowed="true"
 					></fxs-vslot>
 				</fxs-scrollable>
 				<div class="mb-3 mt-2">
 					<fxs-hero-button
-						class="sow-discord-target-select__confirm"
+						class="sabotage-foreign-relations-target-select__confirm"
 						caption="LOC_OPTIONS_CONFIRM"
 						disabled="true"
 					></fxs-hero-button>
@@ -156,11 +156,11 @@ class SowDiscordTargetSelectScreen extends DiplomacyInputPanel {
 		const subsystemPanel = MustGetElement("fxs-subsystem-frame", this.Root);
 		subsystemPanel.addEventListener("subsystem-frame-close", () => this.closePicker());
 		this.optionsContainer = MustGetElement(
-			".sow-discord-target-select__options",
+			".sabotage-foreign-relations-target-select__options",
 			this.Root
 		);
-		this.statusElement = MustGetElement(".sow-discord-target-select__status", this.Root);
-		this.confirmButton = MustGetElement(".sow-discord-target-select__confirm", this.Root);
+		this.statusElement = MustGetElement(".sabotage-foreign-relations-target-select__status", this.Root);
+		this.confirmButton = MustGetElement(".sabotage-foreign-relations-target-select__confirm", this.Root);
 		this.confirmButton.setAttribute("data-audio-activate-ref", "none");
 		this.confirmButton.addEventListener("action-activate", () => this.confirmSelection());
 	}
@@ -184,7 +184,7 @@ class SowDiscordTargetSelectScreen extends DiplomacyInputPanel {
 			);
 
 		if (candidates.length === 0) {
-			this.showStatus("LOC_SOW_DISCORD_NO_TARGETS");
+			this.showStatus("LOC_SABOTAGE_FOREIGN_RELATIONS_NO_TARGETS");
 			return;
 		}
 
@@ -197,7 +197,7 @@ class SowDiscordTargetSelectScreen extends DiplomacyInputPanel {
 		}
 
 		if (this.optionsContainer.children.length === 0) {
-			this.showStatus("LOC_SOW_DISCORD_NO_TARGETS");
+			this.showStatus("LOC_SABOTAGE_FOREIGN_RELATIONS_NO_TARGETS");
 		}
 	}
 
@@ -211,7 +211,7 @@ class SowDiscordTargetSelectScreen extends DiplomacyInputPanel {
 
 		const row = document.createElement("chooser-item");
 		row.classList.add(
-			"sow-discord-target-select__option",
+			"sabotage-foreign-relations-target-select__option",
 			"chooser-item_unlocked",
 			"h-19",
 			"mb-2",
@@ -304,8 +304,8 @@ class SowDiscordTargetSelectScreen extends DiplomacyInputPanel {
 		DiplomacyManager.queryAvailableProjectData(this.targetPlayerID);
 		const aggregate = DiplomacyManager.availableEspionage.find(
 			(project) =>
-				project.__sowDiscordTargetPlayerID === this.targetPlayerID &&
-				Array.isArray(project.__sowDiscordOptions)
+				project.__sabotageForeignRelationsTargetPlayerID === this.targetPlayerID &&
+				Array.isArray(project.__sabotageForeignRelationsOptions)
 		);
 		DiplomacyManager._selectedProjectData = aggregate ?? null;
 		return aggregate;
@@ -317,14 +317,14 @@ class SowDiscordTargetSelectScreen extends DiplomacyInputPanel {
 		}
 
 		const freshAggregate = this.refreshAggregate();
-		const freshOptions = Array.isArray(freshAggregate?.__sowDiscordOptions)
-			? freshAggregate.__sowDiscordOptions
+		const freshOptions = Array.isArray(freshAggregate?.__sabotageForeignRelationsOptions)
+			? freshAggregate.__sabotageForeignRelationsOptions
 			: [];
 		this.renderOptions(freshOptions);
 		this.showStatus(
 			freshOptions.length > 0
-				? "LOC_SOW_DISCORD_TARGETS_CHANGED"
-				: "LOC_SOW_DISCORD_NO_TARGETS"
+				? "LOC_SABOTAGE_FOREIGN_RELATIONS_TARGETS_CHANGED"
+				: "LOC_SABOTAGE_FOREIGN_RELATIONS_NO_TARGETS"
 		);
 		waitForLayout(() => {
 			if (!this.isClosing && this.Root.isConnected) {
@@ -346,8 +346,8 @@ class SowDiscordTargetSelectScreen extends DiplomacyInputPanel {
 
 		const freshAggregate = this.refreshAggregate();
 
-		const freshOptions = Array.isArray(freshAggregate?.__sowDiscordOptions)
-			? freshAggregate.__sowDiscordOptions
+		const freshOptions = Array.isArray(freshAggregate?.__sabotageForeignRelationsOptions)
+			? freshAggregate.__sabotageForeignRelationsOptions
 			: [];
 		const fresh = freshOptions
 			.map(snapshotOption)
@@ -363,8 +363,8 @@ class SowDiscordTargetSelectScreen extends DiplomacyInputPanel {
 			this.renderOptions(freshOptions);
 			this.showStatus(
 				freshOptions.length > 0
-					? "LOC_SOW_DISCORD_TARGETS_CHANGED"
-					: "LOC_SOW_DISCORD_NO_TARGETS"
+					? "LOC_SABOTAGE_FOREIGN_RELATIONS_TARGETS_CHANGED"
+					: "LOC_SABOTAGE_FOREIGN_RELATIONS_NO_TARGETS"
 			);
 			return;
 		}
@@ -439,7 +439,7 @@ class SowDiscordTargetSelectScreen extends DiplomacyInputPanel {
 }
 
 Controls.define(CONTROL_NAME, {
-	createInstance: SowDiscordTargetSelectScreen,
-	description: "Sow Discord target selection screen.",
+	createInstance: SabotageForeignRelationsTargetSelectScreen,
+	description: "Sabotage Foreign Relations target selection screen.",
 	classNames: ["screen-diplomacy-target-select", CONTROL_NAME],
 });

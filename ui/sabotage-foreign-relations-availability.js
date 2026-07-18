@@ -1,8 +1,8 @@
 import ContextManager from "/core/ui/context-manager/context-manager.js";
 import DiplomacyManager from "/base-standard/ui/diplomacy/diplomacy-manager.js";
 
-const ACTION_PREFIX = "DIPLOMACY_ACTION_SOW_DISCORD_TARGET_";
-const AVAILABILITY_CHANGED_EVENT = "sow-discord-availability-changed";
+const ACTION_PREFIX = "DIPLOMACY_ACTION_SABOTAGE_FOREIGN_RELATIONS_TARGET_";
+const AVAILABILITY_CHANGED_EVENT = "sabotage-foreign-relations-availability-changed";
 const PARTNER_MARKER = "_PARTNER_";
 const COST_MARKER = "_COST_";
 const COST_TIERS = Object.freeze({
@@ -158,7 +158,7 @@ function eligibleOption(project, selectedTargetID, activePairs, leaderPlayerIDs)
 	};
 }
 
-function aggregateSowDiscordProjects(projects, selectedTargetID) {
+function aggregateSabotageForeignRelationsProjects(projects, selectedTargetID) {
 	const activePairs = activePairKeys(GameContext.localPlayerID);
 	const leaderPlayerIDs = playerIDsByLeaderType();
 	const retainedProjects = [];
@@ -202,8 +202,8 @@ function aggregateSowDiscordProjects(projects, selectedTargetID) {
 	const representative = options[0].project;
 	const aggregate = {
 		...representative,
-		actionDisplayName: "LOC_DIPLOMACY_SOW_DISCORD_NAME",
-		projectDescription: "LOC_DIPLOMACY_SOW_DISCORD_DESCRIPTION",
+		actionDisplayName: "LOC_DIPLOMACY_SABOTAGE_FOREIGN_RELATIONS_NAME",
+		projectDescription: "LOC_DIPLOMACY_SABOTAGE_FOREIGN_RELATIONS_DESCRIPTION",
 		projectStatus: DiplomacyProjectStatus.PROJECT_AVAILABLE,
 		targetList2: options.map((option) => ({
 			parameterName: "Player3",
@@ -211,8 +211,8 @@ function aggregateSowDiscordProjects(projects, selectedTargetID) {
 			targetName: option.partnerName,
 			costYieldD: option.cost,
 		})),
-		__sowDiscordOptions: options,
-		__sowDiscordTargetPlayerID: selectedTargetID,
+		__sabotageForeignRelationsOptions: options,
+		__sabotageForeignRelationsTargetPlayerID: selectedTargetID,
 	};
 
 	retainedProjects.splice(Math.max(0, insertionIndex), 0, aggregate);
@@ -261,7 +261,7 @@ function refreshVisibleActionsPanel() {
 	}
 }
 
-if (!DiplomacyManager.__sowDiscordAvailabilityWrapped) {
+if (!DiplomacyManager.__sabotageForeignRelationsAvailabilityWrapped) {
 	const queryAvailableProjectData = DiplomacyManager.queryAvailableProjectData;
 
 	DiplomacyManager.queryAvailableProjectData = function (targetPlayerID) {
@@ -271,35 +271,35 @@ if (!DiplomacyManager.__sowDiscordAvailabilityWrapped) {
 				? targetPlayerID
 				: this.selectedPlayerID;
 
-		this._availableEsionage = aggregateSowDiscordProjects(
+		this._availableEsionage = aggregateSabotageForeignRelationsProjects(
 			this._availableEsionage,
 			selectedTargetID
 		);
 		return result;
 	};
 
-	DiplomacyManager.__sowDiscordAvailabilityWrapped = true;
+	DiplomacyManager.__sabotageForeignRelationsAvailabilityWrapped = true;
 }
 
-if (!DiplomacyManager.__sowDiscordTargetPickerWrapped) {
+if (!DiplomacyManager.__sabotageForeignRelationsTargetPickerWrapped) {
 	const clickStartProject = DiplomacyManager.clickStartProject;
 
 	DiplomacyManager.clickStartProject = function (projectData) {
-		if (!projectData?.__sowDiscordOptions?.length) {
+		if (!projectData?.__sabotageForeignRelationsOptions?.length) {
 			return clickStartProject.call(this, projectData);
 		}
 
 		this._selectedProjectData = projectData;
-		return ContextManager.push("screen-sow-discord-target-select", {
+		return ContextManager.push("screen-sabotage-foreign-relations-target-select", {
 			createMouseGuard: true,
 			singleton: true,
 		});
 	};
 
-	DiplomacyManager.__sowDiscordTargetPickerWrapped = true;
+	DiplomacyManager.__sabotageForeignRelationsTargetPickerWrapped = true;
 }
 
-if (!DiplomacyManager.__sowDiscordRefreshListenersRegistered) {
+if (!DiplomacyManager.__sabotageForeignRelationsRefreshListenersRegistered) {
 	window.addEventListener(AVAILABILITY_CHANGED_EVENT, refreshVisibleActionsPanel);
 	engine.on("DiplomacyRelationshipChanged", refreshSelectedLeaderForThirdPartyChange);
 	engine.on("DiplomacyRelationshipLevelChanged", refreshSelectedLeaderForThirdPartyChange);
@@ -310,5 +310,5 @@ if (!DiplomacyManager.__sowDiscordRefreshListenersRegistered) {
 	engine.on("DiplomacyEventEnded", refreshSelectedLeaderForThirdPartyChange);
 	engine.on("DiplomacyEventCanceled", refreshSelectedLeaderForThirdPartyChange);
 	engine.on("DiplomacyTreasuryChanged", refreshForLocalInfluenceChange);
-	DiplomacyManager.__sowDiscordRefreshListenersRegistered = true;
+	DiplomacyManager.__sabotageForeignRelationsRefreshListenersRegistered = true;
 }

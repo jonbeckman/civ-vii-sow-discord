@@ -1,15 +1,15 @@
 <?xml version="1.0" encoding="utf-8"?>
 <GameEffects xmlns="GameEffects">
 	<!--
-		A save created before Sow Discord has no relationship-hit setup value, so
+		A save created before Sabotage Foreign Relations has no relationship-hit setup value, so
 		no relationship-30/40/50/60 criteria can be selected on load. Keep a
-		unique default template available for that case; sow-discord.sql prefers
+		unique default template available for that case; sabotage-foreign-relations.sql prefers
 		the configured template whenever one exists.
 	-->
-	<Modifier id="SOW_DISCORD_DEFAULT_TEMPLATE_COMPLETE" collection="COLLECTION_MAJOR_PLAYERS" effect="EFFECT_ATTACH_MODIFIERS">
-		<Argument name="ModifierId">SOW_DISCORD_DEFAULT_TEMPLATE_RELATIONSHIP_HIT</Argument>
+	<Modifier id="SABOTAGE_FOREIGN_RELATIONS_DEFAULT_TEMPLATE_COMPLETE" collection="COLLECTION_MAJOR_PLAYERS" effect="EFFECT_ATTACH_MODIFIERS">
+		<Argument name="ModifierId">SABOTAGE_FOREIGN_RELATIONS_DEFAULT_TEMPLATE_RELATIONSHIP_HIT</Argument>
 	</Modifier>
-	<Modifier id="SOW_DISCORD_DEFAULT_TEMPLATE_RELATIONSHIP_HIT" collection="COLLECTION_OWNER" effect="EFFECT_PLAYER_GRANT_FAVORS_GRIEVANCES" run-once="true" permanent="true">
+	<Modifier id="SABOTAGE_FOREIGN_RELATIONS_DEFAULT_TEMPLATE_RELATIONSHIP_HIT" collection="COLLECTION_OWNER" effect="EFFECT_PLAYER_GRANT_FAVORS_GRIEVANCES" run-once="true" permanent="true">
 		<Argument name="Amount">-60</Argument>
 		<Argument name="TargetLeader">LEADER_AMINA</Argument>
 	</Modifier>

@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
-<Mod id="jbeckman-sow-discord" version="4" xmlns="ModInfo">
+<Mod id="jbeckman-sabotage-foreign-relations" version="4" xmlns="ModInfo">
 	<Properties>
-		<Name>LOC_SOW_DISCORD_MOD_NAME</Name>
-		<Description>LOC_SOW_DISCORD_MOD_DESCRIPTION</Description>
+		<Name>LOC_SABOTAGE_FOREIGN_RELATIONS_MOD_NAME</Name>
+		<Description>LOC_SABOTAGE_FOREIGN_RELATIONS_MOD_DESCRIPTION</Description>
 		<Authors>Jonathan Beckman</Authors>
 		<Version>0.4.0</Version>
 		<Package>Mod</Package>
@@ -23,70 +23,70 @@
 		<Criteria id="duration-5">
 			<ConfigurationValueMatches>
 				<Group>Game</Group>
-				<ConfigurationId>SOW_DISCORD_DURATION</ConfigurationId>
-				<Value>SOW_DISCORD_DURATION_5</Value>
+				<ConfigurationId>SABOTAGE_FOREIGN_RELATIONS_DURATION</ConfigurationId>
+				<Value>SABOTAGE_FOREIGN_RELATIONS_DURATION_5</Value>
 			</ConfigurationValueMatches>
 		</Criteria>
 		<Criteria id="duration-10">
 			<ConfigurationValueMatches>
 				<Group>Game</Group>
-				<ConfigurationId>SOW_DISCORD_DURATION</ConfigurationId>
-				<Value>SOW_DISCORD_DURATION_10</Value>
+				<ConfigurationId>SABOTAGE_FOREIGN_RELATIONS_DURATION</ConfigurationId>
+				<Value>SABOTAGE_FOREIGN_RELATIONS_DURATION_10</Value>
 			</ConfigurationValueMatches>
 		</Criteria>
 		<Criteria id="duration-15">
 			<ConfigurationValueMatches>
 				<Group>Game</Group>
-				<ConfigurationId>SOW_DISCORD_DURATION</ConfigurationId>
-				<Value>SOW_DISCORD_DURATION_15</Value>
+				<ConfigurationId>SABOTAGE_FOREIGN_RELATIONS_DURATION</ConfigurationId>
+				<Value>SABOTAGE_FOREIGN_RELATIONS_DURATION_15</Value>
 			</ConfigurationValueMatches>
 		</Criteria>
 		<Criteria id="duration-20">
 			<ConfigurationValueMatches>
 				<Group>Game</Group>
-				<ConfigurationId>SOW_DISCORD_DURATION</ConfigurationId>
-				<Value>SOW_DISCORD_DURATION_20</Value>
+				<ConfigurationId>SABOTAGE_FOREIGN_RELATIONS_DURATION</ConfigurationId>
+				<Value>SABOTAGE_FOREIGN_RELATIONS_DURATION_20</Value>
 			</ConfigurationValueMatches>
 		</Criteria>
 
 		<Criteria id="relationship-30">
 			<ConfigurationValueMatches>
 				<Group>Game</Group>
-				<ConfigurationId>SOW_DISCORD_RELATIONSHIP_HIT</ConfigurationId>
-				<Value>SOW_DISCORD_RELATIONSHIP_30</Value>
+				<ConfigurationId>SABOTAGE_FOREIGN_RELATIONS_RELATIONSHIP_HIT</ConfigurationId>
+				<Value>SABOTAGE_FOREIGN_RELATIONS_RELATIONSHIP_30</Value>
 			</ConfigurationValueMatches>
 		</Criteria>
 		<Criteria id="relationship-40">
 			<ConfigurationValueMatches>
 				<Group>Game</Group>
-				<ConfigurationId>SOW_DISCORD_RELATIONSHIP_HIT</ConfigurationId>
-				<Value>SOW_DISCORD_RELATIONSHIP_40</Value>
+				<ConfigurationId>SABOTAGE_FOREIGN_RELATIONS_RELATIONSHIP_HIT</ConfigurationId>
+				<Value>SABOTAGE_FOREIGN_RELATIONS_RELATIONSHIP_40</Value>
 			</ConfigurationValueMatches>
 		</Criteria>
 		<Criteria id="relationship-50">
 			<ConfigurationValueMatches>
 				<Group>Game</Group>
-				<ConfigurationId>SOW_DISCORD_RELATIONSHIP_HIT</ConfigurationId>
-				<Value>SOW_DISCORD_RELATIONSHIP_50</Value>
+				<ConfigurationId>SABOTAGE_FOREIGN_RELATIONS_RELATIONSHIP_HIT</ConfigurationId>
+				<Value>SABOTAGE_FOREIGN_RELATIONS_RELATIONSHIP_50</Value>
 			</ConfigurationValueMatches>
 		</Criteria>
 		<Criteria id="relationship-60">
 			<ConfigurationValueMatches>
 				<Group>Game</Group>
-				<ConfigurationId>SOW_DISCORD_RELATIONSHIP_HIT</ConfigurationId>
-				<Value>SOW_DISCORD_RELATIONSHIP_60</Value>
+				<ConfigurationId>SABOTAGE_FOREIGN_RELATIONS_RELATIONSHIP_HIT</ConfigurationId>
+				<Value>SABOTAGE_FOREIGN_RELATIONS_RELATIONSHIP_60</Value>
 			</ConfigurationValueMatches>
 		</Criteria>
 	</ActionCriteria>
 
 	<ActionGroups>
-		<ActionGroup id="sow-discord-shell" scope="shell" criteria="always">
+		<ActionGroup id="sabotage-foreign-relations-shell" scope="shell" criteria="always">
 			<Properties>
 				<LoadOrder>500</LoadOrder>
 			</Properties>
 			<Actions>
 				<UpdateText>
-					<Item>text/en_us/sow-discord-text.xml</Item>
+					<Item>text/en_us/sabotage-foreign-relations-text.xml</Item>
 				</UpdateText>
 				<UpdateDatabase>
 					<Item>config/setupparameters.sql</Item>
@@ -94,74 +94,74 @@
 			</Actions>
 		</ActionGroup>
 
-		<ActionGroup id="sow-discord-effect-30" scope="game" criteria="relationship-30">
+		<ActionGroup id="sabotage-foreign-relations-effect-30" scope="game" criteria="relationship-30">
 			<Properties><LoadOrder>4900</LoadOrder></Properties>
 			<Actions>
 				<UpdateDatabase><Item>data/effects/relationship-30.xml</Item></UpdateDatabase>
 			</Actions>
 		</ActionGroup>
-		<ActionGroup id="sow-discord-effect-40" scope="game" criteria="relationship-40">
+		<ActionGroup id="sabotage-foreign-relations-effect-40" scope="game" criteria="relationship-40">
 			<Properties><LoadOrder>4900</LoadOrder></Properties>
 			<Actions>
 				<UpdateDatabase><Item>data/effects/relationship-40.xml</Item></UpdateDatabase>
 			</Actions>
 		</ActionGroup>
-		<ActionGroup id="sow-discord-effect-50" scope="game" criteria="relationship-50">
+		<ActionGroup id="sabotage-foreign-relations-effect-50" scope="game" criteria="relationship-50">
 			<Properties><LoadOrder>4900</LoadOrder></Properties>
 			<Actions>
 				<UpdateDatabase><Item>data/effects/relationship-50.xml</Item></UpdateDatabase>
 			</Actions>
 		</ActionGroup>
-		<ActionGroup id="sow-discord-effect-60" scope="game" criteria="relationship-60">
+		<ActionGroup id="sabotage-foreign-relations-effect-60" scope="game" criteria="relationship-60">
 			<Properties><LoadOrder>4900</LoadOrder></Properties>
 			<Actions>
 				<UpdateDatabase><Item>data/effects/relationship-60.xml</Item></UpdateDatabase>
 			</Actions>
 		</ActionGroup>
-		<ActionGroup id="sow-discord-effect-default" scope="game" criteria="always">
+		<ActionGroup id="sabotage-foreign-relations-effect-default" scope="game" criteria="always">
 			<Properties><LoadOrder>4900</LoadOrder></Properties>
 			<Actions>
 				<UpdateDatabase><Item>data/effects/relationship-default.xml</Item></UpdateDatabase>
 			</Actions>
 		</ActionGroup>
 
-		<ActionGroup id="sow-discord-game" scope="game" criteria="always">
+		<ActionGroup id="sabotage-foreign-relations-game" scope="game" criteria="always">
 			<Properties>
 				<LoadOrder>5000</LoadOrder>
 			</Properties>
 			<Actions>
 				<UpdateText>
-					<Item>text/en_us/sow-discord-text.xml</Item>
+					<Item>text/en_us/sabotage-foreign-relations-text.xml</Item>
 				</UpdateText>
 				<UpdateDatabase>
-					<Item>data/sow-discord.sql</Item>
+					<Item>data/sabotage-foreign-relations.sql</Item>
 				</UpdateDatabase>
 				<UIScripts>
-					<Item>ui/sow-discord-availability.js</Item>
-					<Item>ui/screen-sow-discord-target-select.js</Item>
+					<Item>ui/sabotage-foreign-relations-availability.js</Item>
+					<Item>ui/screen-sabotage-foreign-relations-target-select.js</Item>
 				</UIScripts>
 			</Actions>
 		</ActionGroup>
 
-		<ActionGroup id="sow-discord-duration-5" scope="game" criteria="duration-5">
+		<ActionGroup id="sabotage-foreign-relations-duration-5" scope="game" criteria="duration-5">
 			<Properties><LoadOrder>5100</LoadOrder></Properties>
 			<Actions><UpdateDatabase><Item>data/settings/duration-5.sql</Item></UpdateDatabase></Actions>
 		</ActionGroup>
-		<ActionGroup id="sow-discord-duration-10" scope="game" criteria="duration-10">
+		<ActionGroup id="sabotage-foreign-relations-duration-10" scope="game" criteria="duration-10">
 			<Properties><LoadOrder>5100</LoadOrder></Properties>
 			<Actions><UpdateDatabase><Item>data/settings/duration-10.sql</Item></UpdateDatabase></Actions>
 		</ActionGroup>
-		<ActionGroup id="sow-discord-duration-15" scope="game" criteria="duration-15">
+		<ActionGroup id="sabotage-foreign-relations-duration-15" scope="game" criteria="duration-15">
 			<Properties><LoadOrder>5100</LoadOrder></Properties>
 			<Actions><UpdateDatabase><Item>data/settings/duration-15.sql</Item></UpdateDatabase></Actions>
 		</ActionGroup>
-		<ActionGroup id="sow-discord-duration-20" scope="game" criteria="duration-20">
+		<ActionGroup id="sabotage-foreign-relations-duration-20" scope="game" criteria="duration-20">
 			<Properties><LoadOrder>5100</LoadOrder></Properties>
 			<Actions><UpdateDatabase><Item>data/settings/duration-20.sql</Item></UpdateDatabase></Actions>
 		</ActionGroup>
 	</ActionGroups>
 
 	<LocalizedText>
-		<File>text/en_us/sow-discord-text.xml</File>
+		<File>text/en_us/sabotage-foreign-relations-text.xml</File>
 	</LocalizedText>
 </Mod>
