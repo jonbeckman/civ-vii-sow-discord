@@ -1,15 +1,17 @@
+import ContextManager from "/core/ui/context-manager/context-manager.js";
 import DiplomacyManager from "/base-standard/ui/diplomacy/diplomacy-manager.js";
 
 const ACTION_PREFIX = "DIPLOMACY_ACTION_SOW_DISCORD_TARGET_";
+const AVAILABILITY_CHANGED_EVENT = "sow-discord-availability-changed";
 const PARTNER_MARKER = "_PARTNER_";
 const COST_MARKER = "_COST_";
 const COST_TIERS = Object.freeze({
-	HOSTILE: 60,
-	UNFRIENDLY: 90,
-	NEUTRAL: 120,
-	FRIENDLY: 180,
-	HELPFUL: 240,
-	ALLIED: 360,
+	HOSTILE: 90,
+	UNFRIENDLY: 120,
+	NEUTRAL: 150,
+	FRIENDLY: 210,
+	HELPFUL: 280,
+	ALLIED: 390,
 });
 
 function encodedAction(project) {
@@ -82,7 +84,27 @@ function partnerDisplayName(partner) {
 	return leader ? Locale.compose(leader.Name) : Locale.compose("LOC_DIPLOMACY_UNKNOWN_LEADER");
 }
 
-function eligibleProject(project, selectedTargetID, activePairs) {
+function playerIDsByLeaderType() {
+	const playerIDs = new Map();
+	for (const playerID of Players.getAliveMajorIds()) {
+		const leaderType = Configuration.getPlayer(playerID)?.leaderTypeName;
+		if (!leaderType) {
+			continue;
+		}
+
+		const matchingIDs = playerIDs.get(leaderType) ?? [];
+		matchingIDs.push(playerID);
+		playerIDs.set(leaderType, matchingIDs);
+	}
+	return playerIDs;
+}
+
+function authoritativeProjectCost(project, selectedTargetID) {
+	const target = project.targetList1?.find((candidate) => candidate.targetID === selectedTargetID);
+	return Number.isFinite(target?.costYieldD) && target.costYieldD >= 0 ? target.costYieldD : null;
+}
+
+function eligibleOption(project, selectedTargetID, activePairs, leaderPlayerIDs) {
 	const encoded = encodedAction(project);
 	const localPlayerID = GameContext.localPlayerID;
 	const localPlayer = Players.get(localPlayerID);
@@ -99,22 +121,8 @@ function eligibleProject(project, selectedTargetID, activePairs) {
 		return null;
 	}
 
-	const matchingTargets = [];
-	const matchingPartners = [];
-	for (const playerID of Players.getAliveMajorIds()) {
-		const configuration = Configuration.getPlayer(playerID);
-		if (configuration?.leaderTypeName === encoded.targetLeaderType) {
-			matchingTargets.push(playerID);
-		}
-
-		if (configuration?.leaderTypeName === encoded.partnerLeaderType) {
-			const partner = Players.get(playerID);
-			if (partner) {
-				matchingPartners.push(partner);
-			}
-		}
-	}
-
+	const matchingTargets = leaderPlayerIDs.get(encoded.targetLeaderType) ?? [];
+	const matchingPartners = leaderPlayerIDs.get(encoded.partnerLeaderType) ?? [];
 	if (
 		matchingTargets.length !== 1 ||
 		matchingTargets[0] !== selectedTargetID ||
@@ -123,8 +131,9 @@ function eligibleProject(project, selectedTargetID, activePairs) {
 		return null;
 	}
 
-	const partner = matchingPartners[0];
+	const partner = Players.get(matchingPartners[0]);
 	if (
+		!partner?.isMajor ||
 		partner.id === localPlayerID ||
 		partner.id === selectedTargetID ||
 		!localPlayer.Diplomacy.hasMet(selectedTargetID) ||
@@ -135,16 +144,79 @@ function eligibleProject(project, selectedTargetID, activePairs) {
 		return null;
 	}
 
-	return partner;
+	const cost = authoritativeProjectCost(project, selectedTargetID);
+	if (cost === null || cost !== COST_TIERS[encoded.costTier]) {
+		return null;
+	}
+
+	return {
+		project,
+		partnerID: partner.id,
+		partnerName: partnerDisplayName(partner),
+		cost,
+		costTier: encoded.costTier,
+	};
 }
 
-function decorateProject(project, partner) {
-	const leaderName = partnerDisplayName(partner);
-	project.actionDisplayName = Locale.compose("LOC_DIPLOMACY_SOW_DISCORD_NAME_WITH_LEADER", leaderName);
-	project.projectDescription = Locale.compose(
-		"LOC_DIPLOMACY_SOW_DISCORD_DESCRIPTION_WITH_LEADER",
-		leaderName
+function aggregateSowDiscordProjects(projects, selectedTargetID) {
+	const activePairs = activePairKeys(GameContext.localPlayerID);
+	const leaderPlayerIDs = playerIDsByLeaderType();
+	const retainedProjects = [];
+	const optionsByPartner = new Map();
+	const duplicatePartnerIDs = new Set();
+	let insertionIndex = -1;
+
+	for (const project of projects) {
+		if (!project.actionTypeName?.startsWith(ACTION_PREFIX)) {
+			retainedProjects.push(project);
+			continue;
+		}
+
+		if (insertionIndex < 0) {
+			insertionIndex = retainedProjects.length;
+		}
+
+		const option = eligibleOption(project, selectedTargetID, activePairs, leaderPlayerIDs);
+		if (!option) {
+			continue;
+		}
+
+		if (optionsByPartner.has(option.partnerID)) {
+			duplicatePartnerIDs.add(option.partnerID);
+			continue;
+		}
+		optionsByPartner.set(option.partnerID, option);
+	}
+
+	for (const partnerID of duplicatePartnerIDs) {
+		optionsByPartner.delete(partnerID);
+	}
+
+	const options = [...optionsByPartner.values()].sort(
+		(left, right) => left.partnerName.localeCompare(right.partnerName) || left.partnerID - right.partnerID
 	);
+	if (options.length === 0) {
+		return retainedProjects;
+	}
+
+	const representative = options[0].project;
+	const aggregate = {
+		...representative,
+		actionDisplayName: "LOC_DIPLOMACY_SOW_DISCORD_NAME",
+		projectDescription: "LOC_DIPLOMACY_SOW_DISCORD_DESCRIPTION",
+		projectStatus: DiplomacyProjectStatus.PROJECT_AVAILABLE,
+		targetList2: options.map((option) => ({
+			parameterName: "Player3",
+			targetID: option.partnerID,
+			targetName: option.partnerName,
+			costYieldD: option.cost,
+		})),
+		__sowDiscordOptions: options,
+		__sowDiscordTargetPlayerID: selectedTargetID,
+	};
+
+	retainedProjects.splice(Math.max(0, insertionIndex), 0, aggregate);
+	return retainedProjects;
 }
 
 function refreshSelectedLeaderForThirdPartyChange(eventData) {
@@ -158,9 +230,27 @@ function refreshSelectedLeaderForThirdPartyChange(eventData) {
 		eventData?.player2,
 		eventData?.actingPlayer,
 		eventData?.reactingPlayer,
+		eventData?.initialPlayer,
+		eventData?.targetPlayer,
 	];
 	if (changedPlayers.includes(selectedPlayerID)) {
-		window.dispatchEvent(new CustomEvent("diplomacy-selected-player-changed"));
+		window.dispatchEvent(new CustomEvent(AVAILABILITY_CHANGED_EVENT));
+	}
+}
+
+function refreshForLocalInfluenceChange(eventData) {
+	if (
+		DiplomacyManager.selectedPlayerID !== PlayerIds.NO_PLAYER &&
+		eventData?.player === GameContext.localPlayerID
+	) {
+		window.dispatchEvent(new CustomEvent(AVAILABILITY_CHANGED_EVENT));
+	}
+}
+
+function refreshVisibleActionsPanel() {
+	const panel = document.querySelector("panel-other-player-diplomacy-actions")?._component;
+	if (panel?.initialLoadComplete && typeof panel.populateActionsPanel === "function") {
+		panel.populateActionsPanel();
 	}
 }
 
@@ -173,33 +263,45 @@ if (!DiplomacyManager.__sowDiscordAvailabilityWrapped) {
 			targetPlayerID != null && targetPlayerID !== PlayerIds.NO_PLAYER
 				? targetPlayerID
 				: this.selectedPlayerID;
-		const activePairs = activePairKeys(GameContext.localPlayerID);
 
-		this._availableEsionage = this._availableEsionage.filter((project) => {
-			if (!project.actionTypeName?.startsWith(ACTION_PREFIX)) {
-				return true;
-			}
-
-			const partner = eligibleProject(project, selectedTargetID, activePairs);
-			if (!partner) {
-				return false;
-			}
-
-			decorateProject(project, partner);
-			return true;
-		});
-
+		this._availableEsionage = aggregateSowDiscordProjects(
+			this._availableEsionage,
+			selectedTargetID
+		);
 		return result;
 	};
 
 	DiplomacyManager.__sowDiscordAvailabilityWrapped = true;
 }
 
+if (!DiplomacyManager.__sowDiscordTargetPickerWrapped) {
+	const clickStartProject = DiplomacyManager.clickStartProject;
+
+	DiplomacyManager.clickStartProject = function (projectData) {
+		if (!projectData?.__sowDiscordOptions?.length) {
+			return clickStartProject.call(this, projectData);
+		}
+
+		this._selectedProjectData = projectData;
+		return ContextManager.push("screen-sow-discord-target-select", {
+			createMouseGuard: true,
+			singleton: true,
+		});
+	};
+
+	DiplomacyManager.__sowDiscordTargetPickerWrapped = true;
+}
+
 if (!DiplomacyManager.__sowDiscordRefreshListenersRegistered) {
+	window.addEventListener(AVAILABILITY_CHANGED_EVENT, refreshVisibleActionsPanel);
 	engine.on("DiplomacyRelationshipChanged", refreshSelectedLeaderForThirdPartyChange);
 	engine.on("DiplomacyRelationshipLevelChanged", refreshSelectedLeaderForThirdPartyChange);
 	engine.on("DiplomacyRelationshipStatusChanged", refreshSelectedLeaderForThirdPartyChange);
 	engine.on("DiplomacyDeclareWar", refreshSelectedLeaderForThirdPartyChange);
 	engine.on("DiplomacyMakePeace", refreshSelectedLeaderForThirdPartyChange);
+	engine.on("DiplomacyQueueChanged", refreshSelectedLeaderForThirdPartyChange);
+	engine.on("DiplomacyEventEnded", refreshSelectedLeaderForThirdPartyChange);
+	engine.on("DiplomacyEventCanceled", refreshSelectedLeaderForThirdPartyChange);
+	engine.on("DiplomacyTreasuryChanged", refreshForLocalInfluenceChange);
 	DiplomacyManager.__sowDiscordRefreshListenersRegistered = true;
 }

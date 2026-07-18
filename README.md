@@ -1,15 +1,12 @@
 # Sow Discord
 
-Sow Discord v0.2.0 is a local-test beta for Sid Meier's Civilization VII. It adds an Espionage Action that secretly damages the relationship between two foreign leaders. Repeated operations can push a relationship from friendly to neutral, unfriendly, or hostile; an Alliance ends when the relationship falls far enough.
+Sow Discord v0.3.0 is a local-test beta for Sid Meier's Civilization VII. It adds an Espionage Action that secretly damages the relationship between two foreign leaders. Repeated operations can push a relationship from friendly to neutral, unfriendly, or hostile; an Alliance ends when the relationship falls far enough.
 
 ## How it works
 
-Open diplomacy with any living major leader you have met. Under **Espionage Actions**, Sow Discord appears once for each other eligible foreign leader known to both of you, for example:
+Open diplomacy with any living major leader you have met. Under **Espionage Actions**, a single **Sow Discord** row appears with a **Target** button. Select **Target** to open a leader picker modeled on Civilization VII's Incite Raid dialog. Each eligible leader is listed with a relationship icon and the exact Influence cost.
 
-- `Sow Discord: Augustus`
-- `Sow Discord: Amina`
-
-The leader whose diplomacy screen is open is the action's target. The named leader is the relationship partner. Starting the action spends Influence immediately; when the timer expires, the target's relationship with the named leader is reduced by the configured amount.
+The leader whose diplomacy screen is open is the action's first target. The leader selected in the picker is the relationship partner. Confirming the selection spends Influence immediately; when the timer expires, the first target's relationship with the chosen partner is reduced by the configured amount.
 
 The operation is unavailable if either leader is you, the leaders have not met, they are already at war, or another Sow Discord operation is already active against the same pair. Reversing the pair does not bypass that active-operation limit.
 
@@ -19,14 +16,14 @@ The cost is determined solely by the target leader's relationship with the named
 
 | Their current relationship | Influence cost |
 | --- | ---: |
-| Hostile | 60 |
-| Unfriendly | 90 |
-| Neutral | 120 |
-| Friendly | 180 |
-| Helpful | 240 |
-| Alliance | 360 |
+| Hostile | 90 |
+| Unfriendly | 120 |
+| Neutral | 150 |
+| Friendly | 210 |
+| Helpful | 280 |
+| Alliance | 390 |
 
-An active Alliance always uses the 360 cost, even if its underlying relationship has already slipped into the Friendly band. Your own relationship with either leader does not affect the cost. The requirement that you have met both leaders is only a knowledge check.
+An active Alliance always uses the 390 cost, even if its underlying relationship has already slipped into the Friendly band. Your own relationship with either leader does not affect the cost. The requirement that you have met both leaders is only a knowledge check.
 
 The tier is selected when the action is started and is not repriced while agents are in the field.
 
@@ -58,37 +55,42 @@ Mods/
     sow-discord.modinfo
 ```
 
-Restart Civilization VII, confirm **Sow Discord** appears and is enabled under **Add-Ons**, then start a new game. Sow Discord v0.2.0 changes generated action IDs and does not support migrating an in-progress v0.1 operation. Finish the old game before updating, or begin a new game with v0.2.0.
+Restart Civilization VII, confirm **Sow Discord** appears and is enabled under **Add-Ons**, then start a new game. Version 0.3.0 keeps the v0.2 backing action and stage IDs, so existing v0.2 operations remain defined after updating. Version 0.1 operations are not supported.
 
 ## Compatibility and test status
 
 The package contains XML, SQL, localization, and JavaScript UI files only. It has no native executable code, so the same package is intended for macOS and Windows.
 
-Tested locally on macOS with Civilization VII 1.4.1.30 (build 1272917):
+The complete target-picker flow was tested locally on macOS with Civilization VII 1.4.1.30 (build 1272917) before the current cost rebalance:
 
 - 34 loaded major-leader types generated 6,732 priced actions and 13,464 stages with no type-hash collisions.
-- A Neutral Augustus-Amina operation cost exactly 120 Influence even while the player was Helpful with Augustus.
+- A major leader's diplomacy screen showed exactly one Sow Discord row with a Target button.
+- The target picker showed each eligible leader's relationship icon and engine-authoritative cost.
+- Confirming a target selected the matching relationship-tier backing action and deducted the displayed Influence exactly once.
+- The operation's cost stayed independent of the player's relationship with either foreign leader.
 - Two consecutive uses of the same Neutral-tier action each completed in 5 turns and each produced a separate exact -30 relationship event.
-- The UI moved from Neutral at 120 to Unfriendly at 90 and then Hostile at 60 as the foreign relationship changed.
+- The UI refreshed to the matching cost tier as the foreign relationship changed.
 - Completing the Unfriendly operation moved the pair to Hostile without automatically declaring war.
 - An open diplomacy-project query took approximately 268-332 ms with the full 34-leader action matrix.
 - Gameplay database foreign keys, localization, ModInfo, and UI-script loading completed without Sow Discord errors.
+
+The updated 90/120/150/210/280/390 schedule has automated SQL/UI validation but still needs a fresh live pricing smoke test.
 
 A clean Windows smoke test is still recommended before public release.
 
 ## Current limitations
 
-- Sow Discord is deterministic in v0.2.0: it completes successfully and cannot be revealed or stopped by Counter Spy.
+- Sow Discord is deterministic in v0.3.0: it completes successfully and cannot be revealed or stopped by Counter Spy.
 - There is no discovery chance yet. The operation therefore cannot damage your relationship with either leader.
 - Hostility can influence AI behavior but does not guarantee or directly trigger war.
-- v0.1 saves with an operation in progress are not supported by v0.2.0.
+- v0.1 saves with an operation in progress are not supported by v0.3.0.
 - Availability filtering uses Civilization VII's current diplomacy UI implementation. A future game update may require a compatibility patch.
 - Games containing duplicate living instances of either encoded leader type fail closed and hide the affected action.
 - Multiplayer and AI use have not been validated. This release is single-player-first.
 - English (`en_US`) text only.
 - Uses an existing base-game espionage icon.
 
-The generated implementation is an engine workaround. Custom diplomacy action IDs do not retain arbitrary target-player data through the native espionage-operation path, and native cost columns price the player's relationship with the selected leader. Sow Discord generates fixed-price action variants for every ordered pair of major leader types, then exposes only the variant matching the two foreign leaders' actual relationship.
+The generated implementation is an engine workaround. Custom diplomacy action IDs do not retain arbitrary target-player data through the native espionage-operation path, and native cost columns price the player's relationship with the selected leader. Sow Discord therefore keeps fixed-price action variants for every ordered pair of major leader types. Its UI combines the currently valid variants into one row and maps the leader chosen in the target dialog back to the correct engine-authoritative action.
 
 ## Troubleshooting
 
@@ -113,7 +115,7 @@ Check `Database.log`, `Modding.log`, and `UI.log` for `sow-discord` or `SOW_DISC
 
 Civilization VII supports Steam Workshop publishing through its Modding SDK and Workshop Uploader. The current Development Tools package is Windows-only, so official Workshop upload requires access to Windows even though the mod package itself is platform-neutral.
 
-Before publishing v0.2.0:
+Before publishing v0.3.0:
 
 - Complete a clean Windows smoke test.
 - Decide whether multiplayer should be supported or explicitly excluded.
@@ -136,4 +138,5 @@ sow-discord/
   data/settings/duration-{5,10,15,20}.sql
   text/en_us/sow-discord-text.xml
   ui/sow-discord-availability.js
+  ui/screen-sow-discord-target-select.js
 ```

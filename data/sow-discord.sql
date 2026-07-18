@@ -38,12 +38,12 @@ DELETE FROM SowDiscordCostTiers;
 
 INSERT INTO SowDiscordCostTiers (CostTier, InfluenceCost, SortIndex)
 VALUES
-    ('HOSTILE', 60, 10),
-    ('UNFRIENDLY', 90, 20),
-    ('NEUTRAL', 120, 30),
-    ('FRIENDLY', 180, 40),
-    ('HELPFUL', 240, 50),
-    ('ALLIED', 360, 60);
+    ('HOSTILE', 90, 10),
+    ('UNFRIENDLY', 120, 20),
+    ('NEUTRAL', 150, 30),
+    ('FRIENDLY', 210, 40),
+    ('HELPFUL', 280, 50),
+    ('ALLIED', 390, 60);
 
 INSERT OR IGNORE INTO Types (Type, Kind)
 SELECT
