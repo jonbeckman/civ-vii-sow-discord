@@ -38,6 +38,8 @@ The tier is selected when the action is started and is not repriced while agents
 
 The settings appear under **Sabotage Foreign Relations** in advanced game setup. They cannot be changed after the game starts.
 
+Existing saves are supported. When a save predates the mod and therefore has no Sabotage Foreign Relations settings, the action uses the defaults: 10 turns and a 60-point relationship hit.
+
 The default 60-point hit is enough to end even a maximum-strength Alliance in one operation: a maximally Helpful relationship is 90, and reducing it to Neutral at 30 causes Civilization VII to end the Alliance. Lower settings support a slower campaign of repeated operations.
 
 Reaching Hostile does not force a declaration of war. It creates a diplomatic climate in which an AI leader may choose war, but war remains a separate AI decision.

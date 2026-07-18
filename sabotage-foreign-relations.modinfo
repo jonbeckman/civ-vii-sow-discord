@@ -7,7 +7,7 @@
 		<Version>0.4.0</Version>
 		<Package>Mod</Package>
 		<ShowInBrowser>1</ShowInBrowser>
-		<AffectsSavedGames>1</AffectsSavedGames>
+		<AffectsSavedGames>0</AffectsSavedGames>
 		<EnabledByDefault>1</EnabledByDefault>
 	</Properties>
 
