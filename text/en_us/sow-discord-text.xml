@@ -46,7 +46,7 @@
 			<Text>Sow Discord: {1}</Text>
 		</Row>
 		<Row Tag="LOC_DIPLOMACY_SOW_DISCORD_DESCRIPTION">
-			<Text>Secretly damage this leader's relationship with another known leader. The Influence cost rises with the strength of their current relationship.</Text>
+			<Text>Secretly damage this leader's relationship with another known leader. Select a target to see each relationship and Influence cost.</Text>
 		</Row>
 		<Row Tag="LOC_DIPLOMACY_SOW_DISCORD_DESCRIPTION_WITH_LEADER">
 			<Text>Secretly damage this leader's relationship with {1}. The Influence cost is based on their current relationship.</Text>
@@ -62,6 +62,15 @@
 		</Row>
 		<Row Tag="LOC_DIPLOMACY_SOW_DISCORD_TARGET_DETAILS">
 			<Text>Foreign agents are attempting to damage one of your international relationships.</Text>
+		</Row>
+		<Row Tag="LOC_SOW_DISCORD_TARGET_RELATIONSHIP">
+			<Text>Their relationship: {1}</Text>
+		</Row>
+		<Row Tag="LOC_SOW_DISCORD_TARGETS_CHANGED">
+			<Text>Diplomatic conditions changed. Select a target again.</Text>
+		</Row>
+		<Row Tag="LOC_SOW_DISCORD_NO_TARGETS">
+			<Text>No eligible leaders are currently available.</Text>
 		</Row>
 	</EnglishText>
 </Database>
